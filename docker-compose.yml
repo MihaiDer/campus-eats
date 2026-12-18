@@ -1,7 +1,8 @@
 name: campus-eats
 
-# Stage 1: Postgres + auth-service + order-service + api-gateway.
-# Only the api-gateway is published to the host (port 8080). From stage 3, nginx takes over 8080.
+# Stages 1-2: Postgres, RabbitMQ, auth-service, order-service, kitchen-service, api-gateway.
+# Published to the host: the api-gateway (port 8080; nginx takes over 8080 in stage 3) and the
+# RabbitMQ management UI (optional admin UI, only on 127.0.0.1:15672).
 
 services:
 
@@ -27,6 +28,28 @@ services:
       resources:
         limits:
           memory: 256M
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4.4-management-alpine
+    hostname: rabbitmq   # RabbitMQ stores its data per node name, which includes the hostname
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    ports:
+      - "127.0.0.1:15672:15672"   # management UI only; AMQP (5672) stays on the Docker network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
     restart: unless-stopped
 
   auth-service:
@@ -63,11 +86,43 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/order_db
       DB_USER: order_user
       DB_PASSWORD: ${ORDER_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
     depends_on:
       postgres:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-fs", "http://localhost:8082/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    restart: on-failure
+
+  kitchen-service:
+    build:
+      context: ./backend
+      args:
+        SERVICE: kitchen-service
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      ORDER_SERVICE_URL: http://order-service:8082
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8083/actuator/health"]
       interval: 10s
       timeout: 3s
       retries: 10
@@ -109,3 +164,4 @@ services:
 
 volumes:
   postgres-data:
+  rabbitmq-data:

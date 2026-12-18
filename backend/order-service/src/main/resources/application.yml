@@ -12,6 +12,18 @@ spring:
     hibernate:
       ddl-auto: validate   # Flyway creates the tables, Hibernate only checks them
     open-in-view: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: 5672
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    connection-timeout: 5s
+    template:
+      # If the broker is briefly unreachable, try sending the job again (up to 2 more times)
+      retry:
+        enabled: true
+        max-retries: 2
+        initial-interval: 500ms
 
 management:
   endpoints:

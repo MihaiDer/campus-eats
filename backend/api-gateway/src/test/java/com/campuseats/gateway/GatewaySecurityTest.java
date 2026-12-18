@@ -3,6 +3,7 @@ package com.campuseats.gateway;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -161,6 +162,21 @@ class GatewaySecurityTest {
                 .andExpect(status().isOk());
 
         assertThat(received.get("/auth/login").getFirst().containsKey("X-User-Id")).isFalse();
+    }
+
+    // ---------- internal endpoints ----------
+
+    @Test
+    void internalStatusEndpointIsNotReachableThroughTheGateway() throws Exception {
+        // even with a valid token: the gateway has no route that forwards to /internal/**
+        String token = "Bearer " + token(SECRET, ISSUER, 3600);
+        for (String path : List.of("/internal/orders/1/status", "/api/internal/orders/1/status",
+                "/api/orders/1/../../internal/orders/1/status")) {
+            mockMvc.perform(put(path).header("Authorization", token)
+                            .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"READY\"}"))
+                    .andExpect(status().is4xxClientError());
+        }
+        assertThat(received).isEmpty();
     }
 
     // ---------- other gateway behaviour ----------

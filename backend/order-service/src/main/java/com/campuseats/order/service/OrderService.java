@@ -2,6 +2,9 @@ package com.campuseats.order.service;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -10,6 +13,7 @@ import com.campuseats.order.dto.OrderLineRequest;
 import com.campuseats.order.dto.OrderResponse;
 import com.campuseats.order.entity.CustomerOrder;
 import com.campuseats.order.entity.MenuItem;
+import com.campuseats.order.entity.OrderStatus;
 import com.campuseats.order.exception.BadRequestException;
 import com.campuseats.order.exception.NotFoundException;
 import com.campuseats.order.repository.MenuItemRepository;
@@ -18,12 +22,17 @@ import com.campuseats.order.repository.OrderRepository;
 @Service
 public class OrderService {
 
+    private static final Logger log = LoggerFactory.getLogger(OrderService.class);
+
     private final OrderRepository orderRepository;
     private final MenuItemRepository menuItemRepository;
+    private final ApplicationEventPublisher events;
 
-    public OrderService(OrderRepository orderRepository, MenuItemRepository menuItemRepository) {
+    public OrderService(OrderRepository orderRepository, MenuItemRepository menuItemRepository,
+                        ApplicationEventPublisher events) {
         this.orderRepository = orderRepository;
         this.menuItemRepository = menuItemRepository;
+        this.events = events;
     }
 
     @Transactional
@@ -35,7 +44,10 @@ public class OrderService {
                     .orElseThrow(() -> new BadRequestException("Unknown menu item " + line.menuItemId()));
             order.addItem(menuItem, line.quantity());
         }
-        return OrderResponse.from(orderRepository.save(order));
+        OrderResponse created = OrderResponse.from(orderRepository.save(order));
+        // Handled by KitchenJobPublisher only after this transaction commits
+        events.publishEvent(new OrderPlacedEvent(created));
+        return created;
     }
 
     @Transactional(readOnly = true)
@@ -51,5 +63,22 @@ public class OrderService {
         return orderRepository.findByIdAndUserId(orderId, userId)
                 .map(OrderResponse::from)
                 .orElseThrow(() -> new NotFoundException("Order " + orderId + " not found"));
+    }
+
+    /**
+     * Called by kitchen-service. Status only moves forward; repeating the current status or an
+     * earlier one changes nothing and still succeeds. This makes a redelivered RabbitMQ job harmless.
+     */
+    @Transactional
+    public OrderResponse updateStatus(Long orderId, OrderStatus newStatus) {
+        CustomerOrder order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> new NotFoundException("Order " + orderId + " not found"));
+        OrderStatus oldStatus = order.getStatus();
+        if (order.advanceTo(newStatus)) {
+            log.info("Order {} status {} -> {}", orderId, oldStatus, newStatus);
+        } else {
+            log.info("Order {} is already {}; ignoring {}", orderId, oldStatus, newStatus);
+        }
+        return OrderResponse.from(order);
     }
 }

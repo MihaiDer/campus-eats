@@ -44,7 +44,8 @@ campus-eats/
 ```
 
 Inside every Spring service: `controller/`, `service/`, `repository/`, `entity/`, `dto/` (records),
-`config/`, `exception/`. Constructor injection only; JPA entities never leave the service layer.
+`config/`, `exception/`, and `messaging/` for broker publishers and listeners (the messaging
+equivalent of `controller/`). Constructor injection only; JPA entities never leave the service layer.
 
 Docker images: multi-stage build (Temurin 25 JDK + Maven wrapper → Temurin 25 JRE). The build
 context is `backend/` so the parent POM is available. The receipt function uses the official AWS
@@ -230,10 +231,20 @@ Every message is published only **after the database transaction commits**
 |---|---|
 | Exchange | `kitchen` (direct, durable) |
 | Routing key | `order.prepare` |
-| Queue | `kitchen.orders` (durable) |
-| Dead-letter queue | `kitchen.orders.dlq` (after 3 failed attempts) |
+| Queue | `kitchen.orders` (durable, dead-letter exchange `kitchen.dlx`) |
+| Retry queue | `kitchen.orders.retry` (routing key `order.retry`, no consumer; expired messages go back to `kitchen.orders`) |
+| Dead-letter queue | `kitchen.orders.dlq` on exchange `kitchen.dlx` (after 3 failed attempts) |
 | Producer | order-service, after the order transaction commits |
-| Consumer | kitchen-service |
+| Consumer | kitchen-service, manual ack, prefetch 1 |
+
+Both services declare `kitchen` and `kitchen.orders` with identical arguments, so the queue exists
+whichever starts first; kitchen-service declares the retry and dead-letter parts.
+
+**Retry rule (kitchen-service `KitchenJobListener`):** success → `ack`. Failure with attempts left →
+send a copy with header `x-attempt` + 1 and a 5 s message expiration to `kitchen.orders.retry`,
+then `ack` the original. Failure on attempt 3 → `reject(requeue=false)`, so RabbitMQ dead-letters
+it to `kitchen.orders.dlq`. An unreadable (non-JSON) job is rejected straight to the DLQ.
+A job is never requeued directly, so it cannot loop forever.
 
 ```json
 {

@@ -69,6 +69,19 @@ public class CustomerOrder {
         total = total.add(menuItem.getPrice().multiply(BigDecimal.valueOf(quantity)));
     }
 
+    /**
+     * Status only moves forward (PENDING -> PREPARING -> READY; skipping a step is allowed).
+     * Returns false and changes nothing if the new status is the current one or an earlier one.
+     */
+    public boolean advanceTo(OrderStatus newStatus) {
+        if (newStatus.compareTo(status) <= 0) {
+            return false;
+        }
+        this.status = newStatus;
+        this.updatedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        return true;
+    }
+
     public Long getId() {
         return id;
     }
