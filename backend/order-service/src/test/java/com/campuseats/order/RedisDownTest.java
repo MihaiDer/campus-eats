@@ -23,7 +23,7 @@ import com.jayway.jsonpath.JsonPath;
  */
 @SpringBootTest(properties = {"spring.data.redis.host=localhost", "spring.data.redis.port=1"})
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, KafkaTestcontainer.class})
 class RedisDownTest {
 
     @Autowired

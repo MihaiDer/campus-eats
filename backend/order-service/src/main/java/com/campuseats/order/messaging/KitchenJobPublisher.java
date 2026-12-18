@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -28,6 +29,9 @@ public class KitchenJobPublisher {
         this.rabbitTemplate = rabbitTemplate;
     }
 
+    // After the Kafka order.created event (OrderEventKafkaPublisher has @Order(1)), so that event is
+    // queued before the kitchen can change the status
+    @Order(2)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onOrderPlaced(OrderPlacedEvent event) {
         KitchenJob job = KitchenJob.from(event.order());

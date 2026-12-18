@@ -65,6 +65,7 @@ class GatewaySecurityTest {
         String url = "http://localhost:" + fakeBackend.getAddress().getPort();
         registry.add("app.services.auth-url", () -> url);
         registry.add("app.services.order-url", () -> url);
+        registry.add("app.services.analytics-url", () -> url);
         registry.add("app.jwt.secret", () -> SECRET);
     }
 
@@ -181,6 +182,26 @@ class GatewaySecurityTest {
         assertThat(received).isEmpty();
     }
 
+    // ---------- statistics (analytics-service) ----------
+
+    @Test
+    void statsNeedAToken() throws Exception {
+        mockMvc.perform(get("/api/stats"))
+                .andExpect(status().isUnauthorized());
+        assertThat(received).isEmpty();
+    }
+
+    @Test
+    void statsAreForwardedToAnalyticsService() throws Exception {
+        mockMvc.perform(get("/api/stats").header("Authorization", "Bearer " + token(SECRET, ISSUER, 3600)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalOrders").value(3))
+                .andExpect(jsonPath("$.ordersByStatus.READY").value(2))
+                .andExpect(jsonPath("$.popularItems[0].name").value("Pizza Margherita"))
+                .andExpect(jsonPath("$.popularItems[0].quantity").value(4));
+        assertThat(received).containsKey("/stats");
+    }
+
     // ---------- other gateway behaviour ----------
 
     @Test
@@ -224,6 +245,7 @@ class GatewaySecurityTest {
                 switch (path) {
                     case "/menu" -> reply(exchange, 200, "[{\"id\":1,\"name\":\"Pizza Margherita\",\"price\":18.50}]");
                     case "/orders" -> reply(exchange, 200, "[]");
+                    case "/stats" -> reply(exchange, 200, "{\"totalOrders\":3,\"ordersByStatus\":{\"PENDING\":1,\"PREPARING\":0,\"READY\":2},\"popularItems\":[{\"name\":\"Pizza Margherita\",\"quantity\":4}]}");
                     case "/orders/404" -> reply(exchange, 404,
                             "{\"status\":404,\"error\":\"Not Found\",\"message\":\"Order 404 not found\"}");
                     case "/auth/register" -> reply(exchange, 201, "{\"id\":7,\"username\":\"alice\"}");

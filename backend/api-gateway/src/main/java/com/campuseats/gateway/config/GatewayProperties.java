@@ -20,7 +20,7 @@ public record GatewayProperties(Jwt jwt, Services services, Cors cors) {
         }
     }
 
-    public record Services(String authUrl, String orderUrl) {
+    public record Services(String authUrl, String orderUrl, String analyticsUrl) {
     }
 
     public record Cors(String allowedOrigin) {

@@ -23,6 +23,7 @@
         <module>order-service</module>
         <module>api-gateway</module>
         <module>kitchen-service</module>
+        <module>analytics-service</module>
     </modules>
 
     <properties>

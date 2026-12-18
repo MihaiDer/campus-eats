@@ -32,6 +32,22 @@ spring:
       # Short timeouts: if Redis is down, a status update waits at most about a second for it
       connect-timeout: 1s
       timeout: 1s
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      # key = orderId, value = JSON written by OrderEventKafkaPublisher
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true    # a retried send cannot create a duplicate in the partition
+        # Kafka down: send() waits at most 1 s (instead of 60 s) for the topic metadata, so an
+        # order request is never blocked for long. A buffered event is given up after 10 s.
+        max.block.ms: 1000
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 10000
+    admin:
+      operation-timeout: 10s
 
 management:
   endpoints:

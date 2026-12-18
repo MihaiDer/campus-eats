@@ -44,9 +44,15 @@ public class OrderService {
                     .orElseThrow(() -> new BadRequestException("Unknown menu item " + line.menuItemId()));
             order.addItem(menuItem, line.quantity());
         }
-        OrderResponse created = OrderResponse.from(orderRepository.save(order));
-        // Handled by KitchenJobPublisher only after this transaction commits
-        events.publishEvent(new OrderPlacedEvent(created));
+        CustomerOrder saved = orderRepository.save(order);
+        OrderResponse created = OrderResponse.from(saved);
+        List<OrderPlacedEvent.Item> items = saved.getItems().stream()
+                .map(i -> new OrderPlacedEvent.Item(i.getMenuItemId(), i.getItemName(), i.getQuantity(),
+                        i.getUnitPrice()))
+                .toList();
+        // Handled by KitchenJobPublisher (RabbitMQ) and OrderEventKafkaPublisher (Kafka)
+        // only after this transaction commits
+        events.publishEvent(new OrderPlacedEvent(created, saved.getUserId(), items));
         return created;
     }
 
@@ -76,7 +82,8 @@ public class OrderService {
         OrderStatus oldStatus = order.getStatus();
         if (order.advanceTo(newStatus)) {
             log.info("Order {} status {} -> {}", orderId, oldStatus, newStatus);
-            // Handled by OrderStatusRedisPublisher only after this transaction commits
+            // Handled by OrderStatusRedisPublisher (Redis) and OrderEventKafkaPublisher (Kafka)
+            // only after this transaction commits
             events.publishEvent(new OrderStatusChangedEvent(order.getId(), order.getUserId(), oldStatus,
                     order.getStatus(), order.getUpdatedAt()));
         } else {

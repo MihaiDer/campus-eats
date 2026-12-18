@@ -20,4 +20,9 @@ public class RestClientConfig {
     RestClient orderRestClient(RestClient.Builder builder, GatewayProperties properties) {
         return builder.baseUrl(properties.services().orderUrl()).build();
     }
+
+    @Bean
+    RestClient analyticsRestClient(RestClient.Builder builder, GatewayProperties properties) {
+        return builder.baseUrl(properties.services().analyticsUrl()).build();
+    }
 }

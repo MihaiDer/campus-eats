@@ -1,0 +1,42 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: analytics-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/analytics_db}
+    username: ${DB_USER:analytics_user}
+    password: ${DB_PASSWORD:}
+    hikari:
+      connection-timeout: 5000   # ms; database down: fail fast, the Kafka error handler retries later
+  jpa:
+    hibernate:
+      ddl-auto: validate   # Flyway creates the tables, Hibernate only checks them
+    open-in-view: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      # the group id ("analytics") is set on the @KafkaListener
+      auto-offset-reset: earliest   # a new group starts at the oldest event, not only new ones
+      enable-auto-commit: false     # the listener container commits, never the client in the background
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      # Commit the offset of each record right after the listener returned successfully, i.e.
+      # after the database transaction of that event has committed.
+      ack-mode: record
+      concurrency: 3                # one consumer thread per partition of order-events
+    producer:
+      # only used to forward failed events to the dead-letter topic
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+    admin:
+      operation-timeout: 10s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

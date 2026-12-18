@@ -57,6 +57,10 @@ public class OrderItem {
         return id;
     }
 
+    public Long getMenuItemId() {
+        return menuItem.getId();
+    }
+
     public String getItemName() {
         return itemName;
     }

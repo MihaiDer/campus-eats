@@ -31,7 +31,7 @@ import com.jayway.jsonpath.JsonPath;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import({TestcontainersConfiguration.class, RedisTestcontainer.class})
+@Import({TestcontainersConfiguration.class, RedisTestcontainer.class, KafkaTestcontainer.class})
 class OrderStatusAndKitchenJobTest {
 
     @Autowired

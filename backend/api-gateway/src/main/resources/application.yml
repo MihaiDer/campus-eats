@@ -24,6 +24,7 @@ app:
   services:
     auth-url: ${AUTH_SERVICE_URL:http://localhost:8081}
     order-url: ${ORDER_SERVICE_URL:http://localhost:8082}
+    analytics-url: ${ANALYTICS_SERVICE_URL:http://localhost:8084}
   cors:
     allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:3000}
 
