@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { apiGet, type PageProps } from './types';
+import './stats.css';
 
 type Stats = {
   totalOrders: number;
@@ -7,45 +8,82 @@ type Stats = {
   popularItems: { name: string; quantity: number }[];
 };
 
-export default function StatsPage({ token, lastUpdate, connectCount }: PageProps) {
+const TILES = [
+  { key: 'PENDING', label: 'Pending', emoji: '🕒' },
+  { key: 'PREPARING', label: 'Preparing', emoji: '👨‍🍳' },
+  { key: 'READY', label: 'Ready', emoji: '✅' },
+];
+
+export default function StatsPage(props: PageProps) {
+  const { lastUpdate, connectCount } = props;
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState('');
 
-  // Reload on open, after every (re)connect and after every pushed status change.
-  // Analytics is updated asynchronously from Kafka, so wait a moment before reloading.
-  useEffect(() => {
-    const t = setTimeout(() => {
-      apiGet<Stats>('/api/stats', token).then((s) => { setStats(s); setError(''); })
-        .catch((e) => setError(e.message));
-    }, lastUpdate ? 1000 : 0);
-    return () => clearTimeout(t);
-  }, [token, lastUpdate, connectCount]);
+  const load = useCallback(() => {
+    apiGet<Stats>('/api/stats', props).then((s) => { setStats(s); setError(''); }).catch((e) => setError(e.message));
+  }, [props.token]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (error) return <p className="error">⚠️ {error}</p>;
-  if (!stats) return <p>⏳ Loading statistics…</p>;
+  // Reload on open, after every (re)connect and after every pushed status change.
+  // Analytics is updated asynchronously from Kafka, so wait a moment after a push.
+  useEffect(() => {
+    const t = setTimeout(load, lastUpdate ? 1000 : 0);
+    return () => clearTimeout(t);
+  }, [load, lastUpdate, connectCount]);
+
+  if (!stats) {
+    return error ? (
+      <div className="state state-error">
+        <span className="state-emoji">😕</span>
+        <div className="state-title">Statistics could not be loaded</div>
+        <p>{error}</p>
+        <button className="btn" onClick={load}>Try again</button>
+      </div>
+    ) : (
+      <div className="state"><span className="state-emoji spin">📊</span>Crunching the numbers…</div>
+    );
+  }
+
+  const max = Math.max(1, ...stats.popularItems.map((i) => i.quantity));
 
   return (
-    <div>
-      <section className="card">
-        <h2>📊 Statistics</h2>
-        <div className="tiles">
-          <div className="tile"><div className="big">{stats.totalOrders}</div>🧮 Total orders</div>
-          <div className="tile"><div className="big">{stats.ordersByStatus.PENDING ?? 0}</div>🕒 Pending</div>
-          <div className="tile"><div className="big">{stats.ordersByStatus.PREPARING ?? 0}</div>👨‍🍳 Preparing</div>
-          <div className="tile"><div className="big">{stats.ordersByStatus.READY ?? 0}</div>✅ Ready</div>
+    <>
+      <h1 className="page-title">Statistics</h1>
+      <p className="page-subtitle">All orders on campus, updated live.</p>
+
+      <div className="stat-tiles">
+        <div className="stat-tile card stat-total">
+          <span className="stat-emoji">🧮</span>
+          <span className="stat-number">{stats.totalOrders}</span>
+          <span className="stat-label">Total orders</span>
         </div>
-      </section>
-      <section className="card">
-        <h2>🏆 Top items</h2>
-        {stats.popularItems.length === 0 ? <p className="muted">No orders yet.</p> : (
-          <table>
-            <thead><tr><th>Item</th><th>Sold</th></tr></thead>
-            <tbody>
-              {stats.popularItems.map((i) => <tr key={i.name}><td>{i.name}</td><td>{i.quantity}</td></tr>)}
-            </tbody>
-          </table>
+        {TILES.map((t) => (
+          <div key={t.key} className={`stat-tile card stat-${t.key}`}>
+            <span className="stat-emoji">{t.emoji}</span>
+            <span className="stat-number">{stats.ordersByStatus[t.key] ?? 0}</span>
+            <span className="stat-label">{t.label}</span>
+          </div>
+        ))}
+      </div>
+
+      <section className="card top-items">
+        <h2>🏆 Top 5 items</h2>
+        {stats.popularItems.length === 0 ? (
+          <div className="state"><span className="state-emoji">🍽️</span>No orders yet, so no favourites either.</div>
+        ) : (
+          <ol className="bars">
+            {stats.popularItems.slice(0, 5).map((i, idx) => (
+              <li key={i.name}>
+                <span className="bar-rank">{idx + 1}</span>
+                <span className="bar-name">{i.name}</span>
+                <span className="bar-track">
+                  <span className="bar-fill" style={{ width: `${(i.quantity / max) * 100}%` }} />
+                </span>
+                <span className="bar-value">{i.quantity} sold</span>
+              </li>
+            ))}
+          </ol>
         )}
       </section>
-    </div>
+    </>
   );
 }

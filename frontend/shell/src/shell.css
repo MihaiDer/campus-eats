@@ -1,0 +1,70 @@
+/* Shell only: navbar and login */
+
+.navbar {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--green); color: #fff; box-shadow: 0 2px 12px rgba(0, 0, 0, .12);
+}
+.navbar-inner {
+  max-width: 1100px; margin: 0 auto; padding: var(--space-3) var(--space-4);
+  display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap;
+}
+.logo { font-weight: 800; font-size: 1.25rem; letter-spacing: -.01em; white-space: nowrap; }
+.logo span { color: var(--orange); }
+.nav-links { display: flex; gap: var(--space-1); }
+.nav-link {
+  background: transparent; color: rgba(255, 255, 255, .85); border: none; border-radius: 999px;
+  padding: var(--space-2) var(--space-4); font: inherit; font-weight: 600; cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+.nav-link:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.nav-link.active { background: #fff; color: var(--green); }
+.nav-right { margin-left: auto; display: flex; align-items: center; gap: var(--space-3); }
+.live { display: inline-flex; align-items: center; gap: var(--space-2); font-size: .85rem; opacity: .9; }
+.live-dot { width: 9px; height: 9px; border-radius: 50%; background: #9aa59f; }
+.live-dot.on { background: #5ee38f; box-shadow: 0 0 0 3px rgba(94, 227, 143, .25); }
+.user { font-weight: 600; white-space: nowrap; }
+.btn-logout {
+  background: transparent; color: #fff; border: 1.5px solid rgba(255, 255, 255, .5); border-radius: 999px;
+  padding: var(--space-1) var(--space-4); font: inherit; font-weight: 600; cursor: pointer;
+  transition: background var(--transition);
+}
+.btn-logout:hover { background: rgba(255, 255, 255, .12); }
+
+@media (max-width: 700px) {
+  .nav-links { order: 3; width: 100%; justify-content: space-between; }
+  .nav-link { flex: 1; padding: var(--space-2); }
+  .user { display: none; }
+}
+
+/* login */
+.login-wrap { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+.login-hero {
+  background: linear-gradient(150deg, var(--green) 0%, var(--green-dark) 100%); color: #fff;
+  padding: var(--space-7); display: flex; flex-direction: column; justify-content: center; gap: var(--space-4);
+}
+.login-hero .logo { font-size: 1.5rem; }
+.login-hero h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: -.02em; }
+.login-hero p { font-size: 1.1rem; opacity: .85; max-width: 26rem; margin: 0; }
+.login-hero .foods { font-size: 2.25rem; letter-spacing: .4rem; }
+.login-panel { display: flex; align-items: center; justify-content: center; padding: var(--space-6) var(--space-4); }
+.login-form { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: var(--space-4); }
+.login-form h2 { font-size: 1.6rem; font-weight: 800; }
+.login-form .hint { color: var(--muted); margin: calc(var(--space-3) * -1) 0 var(--space-2); }
+.field { display: flex; flex-direction: column; gap: var(--space-1); font-weight: 600; font-size: .9rem; }
+.field input {
+  font: inherit; font-weight: 400; padding: var(--space-3) var(--space-4); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); background: var(--surface); transition: border-color var(--transition);
+}
+.field input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+.switch { text-align: center; color: var(--muted); }
+.switch button {
+  background: none; border: none; color: var(--green); font: inherit; font-weight: 700; cursor: pointer; padding: 0;
+}
+.switch button:hover { text-decoration: underline; }
+
+@media (max-width: 800px) {
+  .login-wrap { grid-template-columns: 1fr; min-height: auto; }
+  .login-hero { padding: var(--space-6) var(--space-5); }
+  .login-hero h1 { font-size: 1.8rem; }
+  .login-hero .foods { font-size: 1.6rem; }
+}

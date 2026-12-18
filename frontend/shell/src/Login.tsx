@@ -8,10 +8,12 @@ export default function Login({ onLogin }: Props) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setMessage('');
+    setBusy(true);
     try {
       if (mode === 'register') {
         await authRequest('register', username, password);
@@ -20,20 +22,46 @@ export default function Login({ onLogin }: Props) {
       onLogin(token, username);
     } catch (err) {
       setMessage((err as Error).message);
+      setBusy(false);
     }
   }
 
+  function switchMode() {
+    setMode(mode === 'login' ? 'register' : 'login');
+    setMessage('');
+  }
+
   return (
-    <form className="card login" onSubmit={submit}>
-      <h2>{mode === 'login' ? '🔑 Log in' : '📝 Register'}</h2>
-      <input placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} required />
-      <input placeholder="Password" type="password" value={password}
-             onChange={(e) => setPassword(e.target.value)} required />
-      <button type="submit">{mode === 'login' ? 'Log in' : 'Create account'}</button>
-      {message && <p className="error">⚠️ {message}</p>}
-      <button type="button" className="link" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
-        {mode === 'login' ? 'No account? Register' : 'Have an account? Log in'}
-      </button>
-    </form>
+    <div className="login-wrap">
+      <section className="login-hero">
+        <div className="logo">🍔 Campus<span>Eats</span></div>
+        <h1>Hungry between classes?</h1>
+        <p>Order from the campus canteen, follow your order live and pick it up when it is ready.</p>
+        <div className="foods">🍕🥗🍝🌯🥞</div>
+      </section>
+      <section className="login-panel">
+        <form className="login-form" onSubmit={submit}>
+          <h2>{mode === 'login' ? 'Welcome back 👋' : 'Create an account'}</h2>
+          <p className="hint">{mode === 'login' ? 'Log in to place an order.' : 'It takes ten seconds.'}</p>
+          <label className="field">
+            Username
+            <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
+          </label>
+          <label className="field">
+            Password
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
+                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required />
+          </label>
+          {message && <div className="alert" role="alert">⚠️ {message}</div>}
+          <button className="btn btn-block" type="submit" disabled={busy}>
+            {busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Register and log in'}
+          </button>
+          <p className="switch">
+            {mode === 'login' ? 'No account yet? ' : 'Already registered? '}
+            <button type="button" onClick={switchMode}>{mode === 'login' ? 'Register' : 'Log in'}</button>
+          </p>
+        </form>
+      </section>
+    </div>
   );
 }

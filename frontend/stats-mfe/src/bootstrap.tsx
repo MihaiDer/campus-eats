@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
-import Hello from './Hello';
 
-// Standalone page of the remote (http://localhost:3002); the shell uses the exposed modules instead
-createRoot(document.getElementById('root')!).render(<Hello />);
+// Standalone page of the remote (http://localhost:3002); the app itself is the shell on port 3000
+createRoot(document.getElementById('root')!).render(
+  <p>stats-mfe remote. Open the app at <a href="http://localhost:3000">http://localhost:3000</a>.</p>,
+);

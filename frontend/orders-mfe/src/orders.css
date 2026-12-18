@@ -1,0 +1,131 @@
+/* orders-mfe: menu, cart, order cards and receipt. Uses the variables from the shell's theme.css */
+
+/* menu + cart layout */
+.menu-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-5); align-items: start; }
+.food-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-4); }
+
+.food-card {
+  overflow: hidden; display: flex; flex-direction: column;
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+.food-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+.food-card.selected { border-color: var(--green); box-shadow: 0 0 0 2px var(--green-soft), var(--shadow); }
+.food-emoji {
+  height: 120px; display: flex; align-items: center; justify-content: center; font-size: 3.6rem;
+  transition: transform var(--transition);
+}
+.food-card:hover .food-emoji { transform: scale(1.04); }
+.food-body { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); flex: 1; }
+.food-name { font-size: 1.02rem; font-weight: 700; }
+.food-footer { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 38px; }
+.food-price { color: var(--green); font-weight: 800; font-size: 1.05rem; white-space: nowrap; }
+.btn-add { padding: var(--space-2) var(--space-4); font-size: .9rem; }
+
+.stepper {
+  display: inline-flex; align-items: center; background: var(--green-soft); border-radius: 999px; padding: 3px;
+}
+.stepper button {
+  width: 32px; height: 32px; border: none; border-radius: 50%; background: var(--green); color: #fff;
+  font-size: 1.1rem; font-weight: 700; cursor: pointer; line-height: 1; transition: background var(--transition);
+}
+.stepper button:hover { background: var(--green-dark); }
+.stepper span { min-width: 30px; text-align: center; font-weight: 800; color: var(--green); }
+
+/* cart */
+.cart { position: sticky; top: 90px; padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); }
+.cart-title { font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: var(--space-2); }
+.badge {
+  background: var(--orange); color: #fff; border-radius: 999px; font-size: .8rem; min-width: 24px; height: 24px;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0 var(--space-2);
+}
+.cart-empty { color: var(--muted); text-align: center; margin: 0; padding: var(--space-4) 0; }
+.cart-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.cart-lines li { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2); align-items: baseline; }
+.cart-qty { color: var(--orange); font-weight: 800; }
+.cart-price { font-weight: 600; white-space: nowrap; }
+.cart-total {
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-top: 1.5px dashed var(--border); padding-top: var(--space-4); font-size: 1.05rem;
+}
+.cart-total strong { font-size: 1.35rem; color: var(--green); }
+
+@media (max-width: 860px) {
+  .menu-layout { grid-template-columns: 1fr; }
+  .cart { position: static; }
+}
+@media (max-width: 480px) {
+  .food-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .food-emoji { height: 90px; font-size: 2.8rem; }
+  .food-body { padding: var(--space-3); }
+  .food-footer { flex-direction: column; align-items: stretch; }
+  .btn-add, .stepper { justify-content: space-between; }
+}
+
+/* order cards */
+.order-list { display: grid; gap: var(--space-4); }
+.order-card { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); border-left: 5px solid var(--border); transition: border-color .4s ease; }
+.order-card.status-PREPARING { border-left-color: var(--orange); }
+.order-card.status-READY { border-left-color: var(--green); }
+.order-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
+.order-head h3 { font-size: 1.1rem; font-weight: 800; }
+.order-date { color: var(--muted); font-size: .9rem; }
+.order-total { font-size: 1.2rem; color: var(--green); white-space: nowrap; }
+.order-items { list-style: none; margin: 0; padding: 0; color: var(--muted); display: flex; flex-direction: column; gap: var(--space-1); }
+.order-items li { display: flex; justify-content: space-between; gap: var(--space-3); }
+.order-foot {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap;
+  border-top: 1px solid var(--border); padding-top: var(--space-4);
+}
+.ready-note { color: var(--green); font-weight: 700; }
+
+/* 3-step progress bar */
+.progress { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+.progress li { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); text-align: center; }
+.progress li::before {                       /* the line towards the previous step */
+  content: ''; position: absolute; top: 18px; right: 50%; width: 100%; height: 4px;
+  background: var(--border); z-index: 0; transition: background .5s ease;
+}
+.progress li:first-child::before { display: none; }
+.progress li.done::before, .progress li.current::before { background: var(--green); }
+.progress-dot {
+  position: relative; z-index: 1; width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.05rem;
+  background: var(--surface-soft); color: var(--muted); border: 2px solid var(--border);
+  transition: background .4s ease, border-color .4s ease, transform .4s ease;
+}
+.progress li.done .progress-dot { background: var(--green-soft); border-color: var(--green); }
+.progress li.current .progress-dot { background: var(--green); border-color: var(--green); transform: scale(1.1); box-shadow: 0 0 0 5px var(--green-soft); }
+.progress-label { font-size: .85rem; font-weight: 600; color: var(--muted); }
+.progress li.current .progress-label { color: var(--green); font-weight: 800; }
+
+/* receipt modal */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 100; background: rgba(20, 30, 25, .45); backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center; padding: var(--space-4); animation: fade .2s ease;
+}
+.modal { position: relative; width: 100%; max-width: 360px; max-height: 90vh; overflow-y: auto; animation: rise .25s ease; }
+.modal-close {
+  position: absolute; top: 8px; right: 8px; z-index: 2; width: 32px; height: 32px; border-radius: 50%; border: none;
+  background: var(--surface-soft); color: var(--text); font-size: 1.3rem; line-height: 1; cursor: pointer;
+}
+.modal-close:hover { background: var(--border); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+
+.paper {
+  position: relative; background: #fffdf8; font-family: var(--mono); font-size: .88rem; color: #2b2a27;
+  padding: var(--space-6) var(--space-5) calc(var(--space-6) + 10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+  /* torn zig-zag bottom edge */
+  --zig: 10px;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zig)) 100%;
+}
+.paper-center { text-align: center; }
+.paper-logo { font-weight: 800; font-size: 1.1rem; letter-spacing: .12em; }
+.paper-rule { border-top: 2px dashed #c9c3b6; margin: var(--space-3) 0; }
+.paper-row { display: flex; justify-content: space-between; gap: var(--space-3); }
+.paper-row span:last-child { text-align: right; white-space: nowrap; }
+.paper-line + .paper-line { margin-top: var(--space-2); }
+.paper-sub { color: #7a756b; font-size: .8rem; }
+.paper-total { font-weight: 800; font-size: 1.05rem; }
+.paper-thanks { margin-top: var(--space-2); }

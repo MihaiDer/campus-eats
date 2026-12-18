@@ -1,0 +1,38 @@
+/* stats-mfe: number cards and top items bars. Uses the variables from the shell's theme.css */
+
+.stat-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin-bottom: var(--space-5); }
+.stat-tile {
+  padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.stat-tile:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+.stat-emoji { font-size: 1.6rem; }
+.stat-number { font-size: 2.6rem; font-weight: 800; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+.stat-label { color: var(--muted); font-weight: 600; }
+.stat-total { background: var(--green); border-color: var(--green); }
+.stat-total .stat-number, .stat-total .stat-label { color: #fff; }
+.stat-PREPARING .stat-number { color: var(--orange); }
+.stat-READY .stat-number { color: var(--green); }
+
+.top-items { padding: var(--space-5); }
+.top-items h2 { font-size: 1.15rem; font-weight: 800; margin-bottom: var(--space-4); }
+.bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.bars li { display: grid; grid-template-columns: 28px minmax(110px, 180px) 1fr 80px; gap: var(--space-3); align-items: center; }
+.bar-rank {
+  width: 28px; height: 28px; border-radius: 50%; background: var(--green-soft); color: var(--green);
+  display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .85rem;
+}
+.bars li:first-child .bar-rank { background: var(--orange); color: #fff; }
+.bar-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { height: 14px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
+.bar-fill {
+  display: block; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--green) 0%, #3f8a62 100%); transition: width .6s ease;
+}
+.bar-value { color: var(--muted); font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 760px) {
+  .stat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bars li { grid-template-columns: 28px 1fr 70px; }
+  .bar-track { grid-column: 2 / 4; grid-row: 2; }
+}

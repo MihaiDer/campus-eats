@@ -12,8 +12,8 @@ export default defineConfig({
       dts: false,
       filename: 'remoteEntry.js',
       exposes: {
-        './Hello': './src/Hello.tsx',
-        './OrdersPage': './src/OrdersPage.tsx',
+        './MenuPage': './src/MenuPage.tsx',
+        './MyOrdersPage': './src/MyOrdersPage.tsx',
       },
       shared: { react: { singleton: true }, 'react-dom': { singleton: true } },
     }),
