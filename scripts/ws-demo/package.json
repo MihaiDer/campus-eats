@@ -1,0 +1,12 @@
+{
+  "name": "campuseats-ws-demo",
+  "private": true,
+  "description": "Logs in, connects over WebSocket (STOMP), places an order and prints the live status updates",
+  "type": "module",
+  "scripts": {
+    "demo": "node ws-demo.mjs"
+  },
+  "dependencies": {
+    "ws": "8.23.3"
+  }
+}

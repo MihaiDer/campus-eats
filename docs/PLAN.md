@@ -242,7 +242,10 @@ whichever starts first; kitchen-service declares the retry and dead-letter parts
 
 **Retry rule (kitchen-service `KitchenJobListener`):** success → `ack`. Failure with attempts left →
 send a copy with header `x-attempt` + 1 and a 5 s message expiration to `kitchen.orders.retry`,
-then `ack` the original. Failure on attempt 3 → `reject(requeue=false)`, so RabbitMQ dead-letters
+wait for RabbitMQ's publisher confirm, then `ack` the original. If the copy is nacked, returned as
+unroutable (`mandatory`) or not confirmed within 5 s, the original is not acked but
+`reject(requeue=false)`ed to the DLQ, so the job is never lost. Failure on attempt 3 →
+`reject(requeue=false)`, so RabbitMQ dead-letters
 it to `kitchen.orders.dlq`. An unreadable (non-JSON) job is rejected straight to the DLQ.
 A job is never requeued directly, so it cannot loop forever.
 
@@ -400,7 +403,11 @@ Response:
   that exact moment. A transactional outbox would fix it; it is left out on purpose.
 - **Dead-lettered jobs** leave the order in its last status until an admin re-queues them.
 - **Missed WebSocket notifications** are not replayed; the frontend reloads on (re)connect.
-- **Redis** is used only for WebSocket pub/sub fan-out.
+- **Redis** is used only for WebSocket pub/sub fan-out. If it is down, status changes are still
+  saved (the publish fails after a 1 s timeout and is logged); only the live push is lost.
+- **Stopping a gateway replica**: nginx skips it after a 1 s connect timeout. If nginx's DNS
+  refresh (every 10 s) removes the replica during exactly that second, that one request gets 504
+  instead of being retried. WebSockets on the stopped replica close; the frontend reconnects.
 - **Retries**: `depends_on` with `condition: service_healthy`, `restart: on-failure`, and the
   Spring Boot connection retries of RabbitMQ and Kafka clients.
 

@@ -24,9 +24,21 @@ spring:
         enabled: true
         max-retries: 2
         initial-interval: 500ms
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: 6379
+      password: ${REDIS_PASSWORD:}
+      # Short timeouts: if Redis is down, a status update waits at most about a second for it
+      connect-timeout: 1s
+      timeout: 1s
 
 management:
   endpoints:
     web:
       exposure:
         include: health
+  health:
+    redis:
+      # Redis only carries live notifications; order-service keeps working (and stays healthy) without it
+      enabled: false

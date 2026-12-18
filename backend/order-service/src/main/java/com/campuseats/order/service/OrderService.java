@@ -76,6 +76,9 @@ public class OrderService {
         OrderStatus oldStatus = order.getStatus();
         if (order.advanceTo(newStatus)) {
             log.info("Order {} status {} -> {}", orderId, oldStatus, newStatus);
+            // Handled by OrderStatusRedisPublisher only after this transaction commits
+            events.publishEvent(new OrderStatusChangedEvent(order.getId(), order.getUserId(), oldStatus,
+                    order.getStatus(), order.getUpdatedAt()));
         } else {
             log.info("Order {} is already {}; ignoring {}", orderId, oldStatus, newStatus);
         }

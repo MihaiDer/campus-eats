@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -45,6 +46,7 @@ import com.sun.net.httpserver.HttpServer;
  * order-service with a tiny fake HTTP server that records the requests it receives.
  */
 @SpringBootTest
+@Import(RedisTestcontainer.class)
 @AutoConfigureMockMvc
 class GatewaySecurityTest {
 

@@ -20,6 +20,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.core.AmqpAdmin;
+import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageBuilder;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -136,7 +137,61 @@ class KitchenJobListenerTest {
         assertThat(calls).isEmpty();
     }
 
+    // ---------- the original is acked only after RabbitMQ confirms the retry copy ----------
+
+    @Test
+    void whenTheBrokerNacksTheRetryCopyTheOriginalIsDeadLetteredNotLost() throws Exception {
+        // A policy makes the retry queue refuse every new message: RabbitMQ answers the publish with a nack
+        exec("rabbitmqctl", "set_policy", "--apply-to", "queues", "retry-queue-full",
+                "^kitchen\\.orders\\.retry$", "{\"max-length\":0,\"overflow\":\"reject-publish\"}");
+        try {
+            sendJob("{\"orderId\":901,\"items\":[]}");
+
+            Message dead = rabbitTemplate.receive(RabbitConfig.DEAD_LETTER_QUEUE, 10_000);
+
+            assertThat(dead).as("original kept in the dead-letter queue").isNotNull();
+            assertThat(new String(dead.getBody(), StandardCharsets.UTF_8)).contains("\"orderId\":901");
+            // the original (attempt 1, no header), not a copy
+            assertThat((Object) dead.getMessageProperties().getHeader(KitchenJobListener.ATTEMPT_HEADER)).isNull();
+            assertNoFurtherAttempts(901);
+        } finally {
+            exec("rabbitmqctl", "clear_policy", "retry-queue-full");
+        }
+    }
+
+    @Test
+    void whenTheRetryCopyIsUnroutableTheOriginalIsDeadLetteredNotLost() throws Exception {
+        // Without this binding the copy reaches no queue; RabbitMQ acks it but returns it (mandatory)
+        Binding retryBinding = new Binding(RabbitConfig.RETRY_QUEUE, Binding.DestinationType.QUEUE,
+                RabbitConfig.EXCHANGE, RabbitConfig.RETRY_ROUTING_KEY, null);
+        amqpAdmin.removeBinding(retryBinding);
+        try {
+            sendJob("{\"orderId\":902,\"items\":[]}");
+
+            Message dead = rabbitTemplate.receive(RabbitConfig.DEAD_LETTER_QUEUE, 10_000);
+
+            assertThat(dead).as("original kept in the dead-letter queue").isNotNull();
+            assertThat(new String(dead.getBody(), StandardCharsets.UTF_8)).contains("\"orderId\":902");
+            assertThat((Object) dead.getMessageProperties().getHeader(KitchenJobListener.ATTEMPT_HEADER)).isNull();
+            assertNoFurtherAttempts(902);
+        } finally {
+            amqpAdmin.declareBinding(retryBinding);
+        }
+    }
+
     // ---------- helpers ----------
+
+    /** Only one attempt was made and nothing is left waiting in the queues. */
+    private void assertNoFurtherAttempts(long orderId) throws InterruptedException {
+        Thread.sleep(1_000); // longer than the retry delay: a copy, if any, would be back by now
+        assertThat(callsFor(orderId)).containsExactly(orderId + ":PREPARING");
+        assertThatQueuesAreEmpty();
+    }
+
+    private static void exec(String... command) throws Exception {
+        var result = rabbit.execInContainer(command);
+        assertThat(result.getExitCode()).as(result.getStderr()).isZero();
+    }
 
     /** Sends JSON the way order-service does (content type application/json). */
     private void sendJob(String json) {

@@ -10,6 +10,12 @@ spring:
     username: ${RABBITMQ_USER:guest}
     password: ${RABBITMQ_PASSWORD:guest}
     connection-timeout: 5s
+    # Publisher confirms: RabbitMQ answers ack/nack for every message we publish (the retry copy).
+    # Returns + mandatory: a message that reaches no queue comes back instead of being dropped silently.
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
     listener:
       simple:
         acknowledge-mode: manual       # the listener acks / rejects each job itself
@@ -26,6 +32,7 @@ app:
     preparation-time: 5s
     max-attempts: 3
     retry-delay: 5s
+    confirm-timeout: 5s
 
 management:
   endpoints:

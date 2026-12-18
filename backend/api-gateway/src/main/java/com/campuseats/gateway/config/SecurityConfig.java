@@ -39,6 +39,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/error").permitAll()
+                        // WebSocket handshake: a browser cannot send an Authorization header here,
+                        // so the JWT is checked on the STOMP CONNECT frame (StompSecurityInterceptor)
+                        .requestMatchers(HttpMethod.GET, "/ws").permitAll()
                         .anyRequest().authenticated())
                 // "Authorization: Bearer <jwt>" is validated by the JwtDecoder below
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));

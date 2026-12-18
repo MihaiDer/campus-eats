@@ -9,6 +9,13 @@ spring:
       # Short timeouts for calls to internal services, so a hanging service cannot block the gateway
       connect-timeout: 2s
       read-timeout: 5s
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: 6379
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 2s
+      timeout: 2s
 
 app:
   jwt:
