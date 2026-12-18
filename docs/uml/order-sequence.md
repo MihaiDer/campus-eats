@@ -11,6 +11,7 @@ sequenceDiagram
     participant R as RabbitMQ kitchen.orders
     participant KS as kitchen-service
     participant RD as Redis order-status
+    participant F as receipt-function
     participant A as analytics-service
 
     S->>N: POST /api/orders (Bearer JWT)
@@ -34,4 +35,10 @@ sequenceDiagram
     O->>DB: UPDATE status, commit
     O->>K: order.status-changed
     O->>RD: PUBLISH order-status
+    O->>F: invoke (after commit, timeouts 2 s / 5 s)
+    F-->>O: receipt JSON
+    O->>DB: INSERT receipts (new transaction)
+    S->>G: GET /api/orders/{id}/receipt
+    G->>O: GET /orders/{id}/receipt (X-User-Id)
+    O-->>G: stored receipt, or call F again if missing (503 if it fails)
 ```

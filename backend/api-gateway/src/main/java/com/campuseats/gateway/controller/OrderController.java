@@ -17,6 +17,7 @@ import com.campuseats.gateway.client.OrderClient;
 import com.campuseats.gateway.dto.CreateOrderRequest;
 import com.campuseats.gateway.dto.CurrentUser;
 import com.campuseats.gateway.dto.OrderResponse;
+import com.campuseats.gateway.dto.ReceiptResponse;
 
 /**
  * Requires a valid JWT. The user is read from the token (@AuthenticationPrincipal Jwt),
@@ -46,5 +47,11 @@ public class OrderController {
     @GetMapping("/{id}")
     public OrderResponse getOrder(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
         return orderClient.getOrder(CurrentUser.from(jwt), id);
+    }
+
+    /** Only the owner's receipt: the user id comes from the token. */
+    @GetMapping("/{id}/receipt")
+    public ReceiptResponse getReceipt(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        return orderClient.getReceipt(CurrentUser.from(jwt), id);
     }
 }

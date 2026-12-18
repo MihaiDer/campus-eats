@@ -4,6 +4,11 @@ server:
 spring:
   application:
     name: order-service
+  http:
+    clients:
+      # receipt-function: a dead or slow function never blocks a request for long
+      connect-timeout: 2s
+      read-timeout: 5s
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/order_db}
     username: ${DB_USER:order_user}
@@ -58,3 +63,6 @@ management:
     redis:
       # Redis only carries live notifications; order-service keeps working (and stays healthy) without it
       enabled: false
+
+app:
+  receipt-function-url: ${RECEIPT_FUNCTION_URL:http://localhost:9000}

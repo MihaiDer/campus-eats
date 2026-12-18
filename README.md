@@ -51,7 +51,7 @@ cd backend
 | Scalable WebSockets | `gateway/config/WebSocketConfig.java`, `StompSecurityInterceptor.java`, `messaging/OrderStatusRedisListener.java`; `order/messaging/OrderStatusRedisPublisher.java` (Redis fan-out) |
 | Message broker (RabbitMQ) | `order/messaging/KitchenJobPublisher.java`, `order/config/RabbitConfig.java`, `kitchen/messaging/KitchenJobListener.java`, `kitchen/config/RabbitConfig.java` |
 | Event streaming (Kafka) | `order/messaging/OrderEventKafkaPublisher.java`, `analytics/messaging/OrderEventListener.java`, `analytics/config/KafkaConfig.java` (retries + DLT), `analytics/service/OrderEventService.java` |
-| FaaS | stage 5 (see below) |
+| FaaS | `backend/receipt-function` (`ReceiptHandler.java`, `Dockerfile` on `public.ecr.aws/lambda/java:25`); caller: `order/messaging/ReceiptListener.java`, `order/service/ReceiptIssuer.java`, `order/service/ReceiptService.java`, `order/client/ReceiptClient.java` |
 | Server-side notifications | STOMP `/user/queue/orders` (WebSocket row above) |
 | Micro frontends | `frontend/` (being built) |
 | Containers | `docker-compose.yml`, `backend/Dockerfile`, `backend/postgres-init/01-create-databases.sh` |
@@ -63,6 +63,6 @@ cd backend
 - [x] Stage 2: RabbitMQ and kitchen-service
 - [x] Stage 3: WebSockets, Redis, nginx
 - [x] Stage 4: Kafka and analytics-service
-- [ ] Stage 5: receipt-function (FaaS)
+- [x] Stage 5: receipt-function (FaaS)
 - [ ] Stage 6: micro frontends
 - [ ] Stage 7: documentation and final test

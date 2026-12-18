@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.campuseats</groupId>
+        <artifactId>campus-eats-backend</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <!-- Plain Java AWS Lambda handler: no Spring and no dependencies. The Lambda Java runtime
+         converts the JSON request to a Map and the returned Map back to JSON. -->
+    <artifactId>receipt-function</artifactId>
+    <name>receipt-function</name>
+</project>

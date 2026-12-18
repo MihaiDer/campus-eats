@@ -12,6 +12,7 @@ import com.campuseats.gateway.dto.CreateOrderRequest;
 import com.campuseats.gateway.dto.CurrentUser;
 import com.campuseats.gateway.dto.MenuItemResponse;
 import com.campuseats.gateway.dto.OrderResponse;
+import com.campuseats.gateway.dto.ReceiptResponse;
 
 /**
  * HTTP client for order-service.
@@ -58,6 +59,13 @@ public class OrderClient {
                 .headers(h -> addIdentity(h, user))
                 .retrieve()
                 .body(OrderResponse.class);
+    }
+
+    public ReceiptResponse getReceipt(CurrentUser user, Long orderId) {
+        return restClient.get().uri("/orders/{id}/receipt", orderId)
+                .headers(h -> addIdentity(h, user))
+                .retrieve()
+                .body(ReceiptResponse.class);
     }
 
     private static void addIdentity(HttpHeaders headers, CurrentUser user) {

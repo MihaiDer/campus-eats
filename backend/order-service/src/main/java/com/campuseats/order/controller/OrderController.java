@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.campuseats.order.dto.CreateOrderRequest;
 import com.campuseats.order.dto.OrderResponse;
 import com.campuseats.order.service.OrderService;
+import com.campuseats.order.service.ReceiptService;
+import com.campuseats.order.dto.ReceiptResponse;
 
 import jakarta.validation.Valid;
 
@@ -30,8 +32,10 @@ public class OrderController {
     static final String USERNAME = "X-Username";
 
     private final OrderService orderService;
+    private final ReceiptService receiptService;
 
-    public OrderController(OrderService orderService) {
+    public OrderController(OrderService orderService, ReceiptService receiptService) {
+        this.receiptService = receiptService;
         this.orderService = orderService;
     }
 
@@ -51,5 +55,11 @@ public class OrderController {
     @GetMapping("/{id}")
     public OrderResponse getOrder(@RequestHeader(USER_ID) Long userId, @PathVariable Long id) {
         return orderService.getOrder(userId, id);
+    }
+
+    /** Only the owner can read it (404 otherwise); 404 if not READY; 503 if the function fails. */
+    @GetMapping("/{id}/receipt")
+    public ReceiptResponse getReceipt(@RequestHeader(USER_ID) Long userId, @PathVariable Long id) {
+        return receiptService.getReceipt(userId, id);
     }
 }

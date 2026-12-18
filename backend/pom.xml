@@ -24,6 +24,7 @@
         <module>api-gateway</module>
         <module>kitchen-service</module>
         <module>analytics-service</module>
+        <module>receipt-function</module>
     </modules>
 
     <properties>

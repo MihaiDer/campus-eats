@@ -304,39 +304,6 @@ services:
           memory: 32M
     restart: unless-stopped
 
-  # Micro frontends (stage 6): static files served by nginx. The browser loads the remotes
-  # directly from ports 3001 and 3002 and calls the API through nginx on port 8080.
-  shell:
-    build: ./frontend/shell
-    ports:
-      - "3000:80"
-    healthcheck: &frontend-health
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/health"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
-    deploy: &frontend-limits
-      resources:
-        limits:
-          memory: 32M
-    restart: unless-stopped
-
-  orders-mfe:
-    build: ./frontend/orders-mfe
-    ports:
-      - "3001:80"
-    healthcheck: *frontend-health
-    deploy: *frontend-limits
-    restart: unless-stopped
-
-  stats-mfe:
-    build: ./frontend/stats-mfe
-    ports:
-      - "3002:80"
-    healthcheck: *frontend-health
-    deploy: *frontend-limits
-    restart: unless-stopped
-
 volumes:
   postgres-data:
   rabbitmq-data:
