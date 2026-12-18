@@ -153,6 +153,7 @@ services:
       REDIS_HOST: redis
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      RECEIPT_FUNCTION_URL: http://receipt-function:8080
     depends_on:
       postgres:
         condition: service_healthy
@@ -230,6 +231,24 @@ services:
           memory: 512M
     restart: on-failure
 
+  # FaaS: plain Java AWS Lambda handler in the official Lambda Java 25 image (with the Runtime
+  # Interface Emulator). Called by order-service when an order becomes READY. Not published.
+  receipt-function:
+    build:
+      context: ./backend
+      dockerfile: receipt-function/Dockerfile
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -o /dev/null -X POST -d '{\"orderId\":0,\"username\":\"health\",\"items\":[],\"readyAt\":\"2026-01-01T00:00:00Z\"}' http://localhost:8080/2015-03-31/functions/function/invocations"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    restart: unless-stopped
+
   # Two identical replicas, reachable only through nginx (no "ports").
   # Containers: campus-eats-api-gateway-1 and campus-eats-api-gateway-2.
   api-gateway:
@@ -283,6 +302,39 @@ services:
       resources:
         limits:
           memory: 32M
+    restart: unless-stopped
+
+  # Micro frontends (stage 6): static files served by nginx. The browser loads the remotes
+  # directly from ports 3001 and 3002 and calls the API through nginx on port 8080.
+  shell:
+    build: ./frontend/shell
+    ports:
+      - "3000:80"
+    healthcheck: &frontend-health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy: &frontend-limits
+      resources:
+        limits:
+          memory: 32M
+    restart: unless-stopped
+
+  orders-mfe:
+    build: ./frontend/orders-mfe
+    ports:
+      - "3001:80"
+    healthcheck: *frontend-health
+    deploy: *frontend-limits
+    restart: unless-stopped
+
+  stats-mfe:
+    build: ./frontend/stats-mfe
+    ports:
+      - "3002:80"
+    healthcheck: *frontend-health
+    deploy: *frontend-limits
     restart: unless-stopped
 
 volumes:

@@ -1,0 +1,38 @@
+/* White and green theme, shared by the shell and the remote pages */
+:root { --green: #2e7d32; --light: #e8f5e9; --border: #c8e6c9; font-family: system-ui, sans-serif; color: #1b1b1b; }
+body { margin: 0; background: #fff; }
+main { max-width: 900px; margin: 0 auto; padding: 1rem; }
+
+.navbar { display: flex; gap: .75rem; align-items: center; padding: .75rem 1rem; background: var(--green); color: #fff; }
+.navbar .brand { font-weight: bold; font-size: 1.2rem; margin-right: 1rem; }
+.navbar .spacer { flex: 1; }
+.navbar button { background: transparent; color: #fff; border: 1px solid #fff; }
+.navbar button.active { background: #fff; color: var(--green); }
+
+button { background: var(--green); color: #fff; border: none; border-radius: 6px; padding: .45rem .9rem; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+button.link { background: none; color: var(--green); text-decoration: underline; }
+input { padding: .5rem; border: 1px solid var(--border); border-radius: 6px; }
+
+.card { border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; background: #fff; }
+.login { max-width: 320px; margin: 3rem auto; display: flex; flex-direction: column; gap: .6rem; }
+.error { color: #b71c1c; }
+.muted { color: #666; }
+.remotes-check { display: flex; gap: 1rem; font-size: .8rem; color: #666; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .4rem; border-bottom: 1px solid var(--border); }
+th { background: var(--light); }
+
+.menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .6rem; }
+.menu-item { border: 1px solid var(--border); border-radius: 8px; padding: .6rem; display: flex; flex-direction: column; gap: .4rem; }
+.qty { display: flex; gap: .4rem; align-items: center; }
+.qty button { padding: .2rem .6rem; }
+
+.status { padding: .15rem .5rem; border-radius: 10px; font-size: .85rem; background: var(--light); }
+.status.READY { background: var(--green); color: #fff; }
+.receipt { white-space: pre-wrap; background: var(--light); padding: .6rem; border-radius: 6px; }
+
+.tiles { display: flex; gap: 1rem; flex-wrap: wrap; }
+.tile { flex: 1; min-width: 140px; text-align: center; background: var(--light); border-radius: 10px; padding: 1rem; }
+.tile .big { font-size: 2rem; font-weight: bold; color: var(--green); }
