@@ -1,0 +1,27 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  http:
+    clients:
+      # Short timeouts for calls to internal services, so a hanging service cannot block the gateway
+      connect-timeout: 2s
+      read-timeout: 5s
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: campuseats-auth
+  services:
+    auth-url: ${AUTH_SERVICE_URL:http://localhost:8081}
+    order-url: ${ORDER_SERVICE_URL:http://localhost:8082}
+  cors:
+    allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:3000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
