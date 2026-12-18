@@ -64,5 +64,5 @@ cd backend
 - [x] Stage 3: WebSockets, Redis, nginx
 - [x] Stage 4: Kafka and analytics-service
 - [x] Stage 5: receipt-function (FaaS)
-- [ ] Stage 6: micro frontends
-- [ ] Stage 7: documentation and final test
+- [x] Stage 6: micro frontends
+- [x] Stage 7: documentation and final test
